@@ -85,7 +85,8 @@ flipping game tiles, a lightning split, crystal shatter, molten gold, a warp.
   language under the subtitles, ambience, click and entrance, plus a melody on the music
   hobby driving a live equaliser). Zero audio files.
 - **Canvas 2D** — generative project cover art and the *Ember Hunt* mini-game
-- **Vercel Edge Functions** (`/api`) — contact form, visitor pulse
+- **Contact form** — delivered by [Web3Forms](https://web3forms.com) (access key in `CONTACT.form` in `src/data/content.ts`)
+- **Vercel Edge Functions** (`/api`) — visitor pulse (`/api/contact` is an unused, older form backend)
 - **PWA** — hand-written service worker: installable, opens offline
 - Build-time HTML rendering: every word of the page is static HTML (fast, SEO,
   works without JavaScript), then upgraded by the 3D layer
@@ -97,7 +98,7 @@ npm install
 npm run dev        # http://localhost:5173 — the /api functions run inside Vite too
 npm run build      # → dist/
 npm run preview
-npm test           # age / college-year logic, film script timing, skeleton motion
+npm test           # year-of-study logic, film script timing, skeleton motion
 npm run check      # typecheck + tests + build
 ```
 
@@ -115,7 +116,7 @@ jumps to any moment of any film.
 ## Edit the content
 
 All text lives in **`src/data/content.ts`** (the film script, sections, hobbies,
-skills, projects, achievements, dreams, contact). Identity, age and education
+skills, projects, achievements, dreams, contact). Identity and education
 logic live in **`src/data/profile.ts`**.
 
 To change what a dragon says, edit `FILM` in `content.ts`: each line has `at` and
@@ -125,10 +126,7 @@ fit. To change what a dragon does, edit its `beats` and `shots` in
 
 Things that update themselves:
 
-- **Age** — calculated from the date of birth in Indian Standard Time; only the
-  age is ever shown on the page.
-- **College year** — BCA at Shayona College (Gujarat University) starting in
-  2026–27. It moves to the next year every **1 June** (after exams and results)
+- **Year of study** — a 3-year BCA starting in 2026–27. It moves to the next year every **1 June** (after exams and results)
   and shows **"BCA graduate · Class of 2029"** from 1 June 2029 onward.
 - The copyright year.
 
@@ -139,14 +137,15 @@ boundaries), and CI runs it on every push.
 
 1. Import the repository at vercel.com → it detects Vite (`vercel.json` is included).
 2. Optional environment variables (see `.env.example`):
-   - `RESEND_API_KEY` (+ `CONTACT_TO`, `CONTACT_FROM`) — contact form emails you
-   - `CONTACT_WEBHOOK_URL` — send messages to an n8n workflow instead / as well
+   - `RESEND_API_KEY` (+ `CONTACT_TO`, `CONTACT_FROM`), `CONTACT_WEBHOOK_URL` — only
+     for the older `/api/contact` backend; the live form sends through Web3Forms
    - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (or the Vercel KV
      integration) — visitor counter + durable rate limiting
    - `SITE_URL` — canonical domain for SEO tags if you use a custom domain
 
-Without any of them the site still works: the contact form opens the visitor's
-mail app with the message pre-filled.
+The contact form needs none of them: it sends through Web3Forms. If a message
+can't be delivered, the form keeps it and offers a one-click link that opens the
+visitor's mail app with the message filled in.
 
 ## Keyboard
 
@@ -157,7 +156,7 @@ mail app with the message pre-filled.
 
 ```
 api/                 Vercel Edge Functions (contact, pulse)
-src/data/            all content + age/education logic
+src/data/            all content + year-of-study logic
 src/render/          build-time HTML (page sections, logo)
 src/gl/              3D engine: Engine, Director (camera), PostFX, Sky, NameForge
 src/gl/cinema/       the film system: beats, shots, timeline sampling

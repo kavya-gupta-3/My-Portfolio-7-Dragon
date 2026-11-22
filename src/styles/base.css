@@ -6,6 +6,13 @@
   box-sizing: border-box;
 }
 
+/* The page owns its colour scheme and spacing, even when a host page or
+   preview wraps it in default styles of its own. */
+:root {
+  color-scheme: dark;
+  padding: 0;
+}
+
 html {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
@@ -41,6 +48,7 @@ body {
   font-weight: 400;
   line-height: 1.6;
   background: var(--bg);
+  color: var(--ink);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

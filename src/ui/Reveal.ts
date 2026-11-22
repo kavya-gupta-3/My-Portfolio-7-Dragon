@@ -7,8 +7,8 @@ import { $, $$ } from './dom';
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
 
 export interface RevealHooks {
-  /** Continuous hobby chapter (0‥4). */
-  onChapter: (chapter: number) => void;
+  /** Pixel's colour for the hobby level on screen (an index into HOBBY_PALETTES). */
+  onChapter: (palette: number) => void;
 }
 
 /**
@@ -83,10 +83,12 @@ export function initReveal(hooks: RevealHooks, reduced: boolean) {
   const levels = $$('.hobby-levels li');
   const xp = $('#hobby-xp');
   let current = -1;
-  const setLevel = (chapter: number) => {
-    hooks.onChapter(chapter);
-    const lv = Math.max(0, Math.min(4, Math.round(chapter)));
-    xp?.style.setProperty('--p', String(Math.min(1, chapter / 4 + 0.001)));
+  const last = Math.max(1, hobbies.length - 1);
+  const palettes = hobbies.map((h) => Number(h.dataset.palette ?? 0));
+  const setLevel = (level: number) => {
+    const lv = Math.max(0, Math.min(hobbies.length - 1, Math.round(level)));
+    hooks.onChapter(palettes[lv] ?? 0);
+    xp?.style.setProperty('--p', String(Math.min(1, level / last + 0.001)));
     if (lv === current) return;
     current = lv;
     hobbies.forEach((h, i) => h.classList.toggle('is-on', i === lv));
@@ -107,7 +109,7 @@ export function initReveal(hooks: RevealHooks, reduced: boolean) {
           scrub: reduced ? true : 0.6,
           invalidateOnRefresh: true,
           anticipatePin: 1,
-          onUpdate: (self) => setLevel(self.progress * 4),
+          onUpdate: (self) => setLevel(self.progress * last),
         },
       });
       // parallax inside each level

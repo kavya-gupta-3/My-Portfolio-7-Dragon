@@ -225,11 +225,17 @@
 
 /* project art drifts forward */
 .proj-canvas,
-.proj-glyph {
+.proj-shot,
+.proj-glyph,
+.pro-shot img {
   transition: scale 0.9s var(--ease-out), translate 0.9s var(--ease-out);
 }
 .proj:hover .proj-canvas {
   scale: 1.07;
+}
+.proj:hover .proj-shot,
+.pro-row:hover .pro-shot img {
+  scale: 1.05;
 }
 .proj:hover .proj-glyph {
   translate: -8px -6px;

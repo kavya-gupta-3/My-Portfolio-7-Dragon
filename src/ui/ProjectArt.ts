@@ -2,9 +2,9 @@ import { mulberry32 } from '../core/math';
 import { $$ } from './dom';
 
 /**
- * Generative cover art for each project card — no screenshots, just a
- * seeded drawing in the project's hue (flow fields, rings, isometric
- * blocks, waveforms or a pixel grid).
+ * Generative cover art for project cards that have no screenshot of a live
+ * site: a seeded drawing in the project's hue (flow fields, rings,
+ * isometric blocks, waveforms or a pixel grid).
  */
 function draw(canvas: HTMLCanvasElement) {
   const seed = Number(canvas.dataset.seed ?? 1);

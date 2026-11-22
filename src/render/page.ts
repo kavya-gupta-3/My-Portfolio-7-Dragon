@@ -24,8 +24,8 @@ import {
   type Project,
   type Stage,
 } from '../data/content.ts';
-import { IDENTITY, PROGRAMME, ageOn, educationOn } from '../data/profile.ts';
-import { foodArt, mindArt } from './art.ts';
+import { IDENTITY, PROGRAMME, educationOn } from '../data/profile.ts';
+import { mindArt } from './art.ts';
 import { sigil } from './logo.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -71,6 +71,11 @@ function film(s: Stage) {
       <a class="film-skip" href="#${s.id}" data-skip="${s.index}">Skip to page<i aria-hidden="true">↓</i></a>
     </div>
   </div>`;
+}
+
+function resumeButton() {
+  const r = CONTACT.resume;
+  return `<a class="btn btn--ghost" href="${esc(r.href)}" download="${esc(r.file)}" type="application/pdf"><span>${esc(r.label)}</span><i aria-hidden="true">↓</i></a>`;
 }
 
 function chips(items: string[], cls = 'chips') {
@@ -137,7 +142,6 @@ function hud() {
 function origin(now: Date) {
   const s = STAGES[0];
   const edu = educationOn(now);
-  const age = ageOn(now);
   const eduValue = edu.status === 'studying' ? `${PROGRAMME.degree} · ${edu.ordinal} year` : `${PROGRAMME.degree} · Graduate`;
   return `<section ${stageAttrs(s)}>
   <div class="origin-hero">
@@ -147,10 +151,10 @@ function origin(now: Date) {
     <div class="hero-meta">
       <p class="hero-role"><span data-bind="what">${esc(IDENTITY.role)}</span><i aria-hidden="true"></i><span data-bind="edu-label">${esc(edu.label)}</span></p>
       <ul class="hero-stats">
-        <li><span>Age</span><b data-bind="age">${age}</b></li>
         <li><span>Study</span><b data-bind="edu">${esc(eduValue)}</b></li>
-        <li><span>College</span><b>${esc(PROGRAMME.college)}</b></li>
-        <li><span>Timetable</span><b>None. Ever.</b></li>
+        <li><span>Builds</span><b>Web · Apps · Games</b></li>
+        <li><span>Workflow</span><b>100% AI</b></li>
+        <li><span>Open to</span><b>Freelance work</b></li>
       </ul>
     </div>
     <a class="scroll-cue" href="#manifesto" data-next aria-label="Scroll down"><span>${esc(HERO.kicker)}</span><i aria-hidden="true"></i></a>
@@ -185,7 +189,6 @@ const HOBBY_VISUALS: Record<string, string> = {
     <svg class="hvg-pad" viewBox="0 0 200 120"><path d="M46 24h108c26 0 40 30 44 62 3 24-16 34-30 22l-22-20H54L32 108c-14 12-33 2-30-22 4-32 18-62 44-62z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M52 46v28M38 60h28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="48" r="7" fill="currentColor"/><circle cx="164" cy="64" r="7" fill="currentColor" opacity=".6"/><circle cx="128" cy="64" r="7" fill="currentColor" opacity=".6"/><circle cx="146" cy="80" r="7" fill="currentColor" opacity=".35"/></svg>
     <button type="button" class="btn btn--primary hv-play" data-action="game"><span>Play Ember Hunt</span></button>
   </div>`,
-  food: foodArt(),
   music: `<div class="hv hv-music" aria-hidden="true">
     <div class="hvm-disc"><i></i></div>
     <div class="hvm-eq" id="hobby-eq">${Array.from({ length: 24 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
@@ -194,19 +197,19 @@ const HOBBY_VISUALS: Record<string, string> = {
   imagination: mindArt(),
   talking: `<div class="hv hv-talking" aria-hidden="true">
     <p class="bubble bubble--them">hey! what are you working on?</p>
-    <p class="bubble bubble--me">…oh! just a dragon website :)</p>
-    <p class="bubble bubble--them">that’s sick. tell me more</p>
+    <p class="bubble bubble--me">a 3D portfolio with seven dragons :)</p>
+    <p class="bubble bubble--them">that looks amazing. tell me more!</p>
     <p class="bubble bubble--me bubble--typing"><i></i><i></i><i></i></p>
   </div>`,
 };
 
 function hobbies() {
   const s = STAGES[1];
-  const levels = HOBBIES.map((h) => `<li data-level="${h.rank - 1}"><i></i><span>${esc(h.title.split(' ')[0])}</span></li>`).join('');
+  const levels = HOBBIES.map((h, i) => `<li data-level="${i}"><i></i><span>${esc(h.title.split(' ')[0])}</span></li>`).join('');
   const cards = HOBBIES.map(
-    (h) => `<article class="hobby" id="hobby-${h.id}" data-hobby="${h.rank - 1}">
+    (h, i) => `<article class="hobby" id="hobby-${h.id}" data-hobby="${i}" data-palette="${h.palette}">
       <div class="hobby-copy" data-tilt="soft">
-        <p class="hobby-rank"><span>Level ${h.rank}</span><i>Rank ${h.rank} of 5</i></p>
+        <p class="hobby-rank"><span>Level ${i + 1}</span><i>Rank ${i + 1} of ${HOBBIES.length}</i></p>
         <h3 class="hobby-title">${esc(h.title)}</h3>
         <p class="hobby-hook">${esc(h.hook)}</p>
         ${h.body.map((b) => `<p class="hobby-body">${esc(b)}</p>`).join('')}
@@ -266,14 +269,14 @@ function skills() {
   <div class="ai-way panel" data-reveal>
     <p class="panel-tag"><span>${esc(AI_WAY.tag)}</span><i>${esc(AI_WAY.note)}</i></p>
     <h3>${esc(AI_WAY.title)}</h3>
-    <p class="ai-body">${esc(AI_WAY.body)}</p>
+    ${AI_WAY.body.map((p) => `<p class="ai-body">${esc(p)}</p>`).join('')}
     <div class="ai-proof">
       <p><b>${esc(AI_WAY.proofTitle)}</b> ${esc(AI_WAY.proof)}</p>
       <ul class="ai-stats">${AI_WAY.stats.map((st) => `<li><b>${esc(st.value)}</b><span>${esc(st.label)}</span></li>`).join('')}</ul>
     </div>
   </div>
   <div class="arsenal">
-    <h3 class="arsenal-title" data-reveal>Tech arsenal <i>${all.length} tools across my projects</i></h3>
+    <h3 class="arsenal-title" data-reveal>Tools I use most <i>The top ${all.length}, grouped</i></h3>
     <div class="ars-grid">${arsenal}</div>
   </div>
   <div class="marquee" aria-hidden="true">${marquee(0)}${marquee(9)}</div>
@@ -281,13 +284,19 @@ function skills() {
 </section>`;
 }
 
+/** A screenshot of the live project (public/projects), 960×600. */
+function shotImg(p: Project, cls = '') {
+  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(p.shot ?? '')}" alt="" width="960" height="600" loading="lazy" decoding="async">`;
+}
+
 function projectCard(p: Project, i: number, featured: boolean) {
   const link = p.url
     ? `<a class="proj-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">${esc(new URL(p.url).hostname.replace(/^www\./, ''))}<i aria-hidden="true">↗</i></a>`
     : '';
   if (!featured) {
-    return `<li class="pro-row" style="--h:${p.hue}" data-reveal>
+    return `<li class="pro-row${p.shot ? ' pro-row--shot' : ''}" style="--h:${p.hue}" data-reveal>
       <span class="pro-idx">${pad(i + 1)}</span>
+      ${p.shot ? `<span class="pro-shot" aria-hidden="true">${shotImg(p)}</span>` : ''}
       <span class="pro-name">${esc(p.name)}</span>
       <span class="pro-kind">${esc(p.kind)}</span>
       <span class="pro-sum">${esc(p.summary)}</span>
@@ -295,7 +304,11 @@ function projectCard(p: Project, i: number, featured: boolean) {
     </li>`;
   }
   return `<article class="proj panel${p.wide ? ' proj--wide' : ''}" style="--h:${p.hue}" data-tilt data-reveal>
-    <div class="proj-art" aria-hidden="true" data-glyph="${esc(p.glyph)}"><canvas class="proj-canvas" data-seed="${i + 1}" data-hue="${p.hue}"></canvas><span class="proj-glyph">${esc(p.glyph)}</span></div>
+    <div class="proj-art" aria-hidden="true" data-glyph="${esc(p.glyph)}">${
+      p.shot
+        ? shotImg(p, 'proj-shot')
+        : `<canvas class="proj-canvas" data-seed="${i + 1}" data-hue="${p.hue}"></canvas><span class="proj-glyph">${esc(p.glyph)}</span>`
+    }</div>
     <div class="proj-body">
       <p class="panel-tag"><span>${esc(p.kind)}</span></p>
       <h3>${esc(p.name)}</h3>
@@ -321,7 +334,7 @@ function projects() {
     <ol class="pro-list">${PROFESSIONAL_PROJECTS.map((p, i) => projectCard(p, i, false)).join('')}</ol>
   </div>
   <div class="proj-block">
-    <h3 class="block-title" data-reveal>The vault <i>More work, no public links</i></h3>
+    <h3 class="block-title" data-reveal>The vault <i>Private projects, not publicly released</i></h3>
     <ul class="vault">${VAULT.map(
       (v, i) =>
         `<li class="vault-item" data-tilt="soft" data-reveal><span>${pad(i + 1)}</span><h4>${esc(v.name)}</h4><p>${esc(v.body)}</p></li>`,
@@ -385,22 +398,26 @@ function contact(now: Date) {
       <p class="contact-lead">${esc(CONTACT.lead)}</p>
       <a class="email-big" href="mailto:${esc(user)}&#64;${esc(domain)}" data-email data-cursor="COPY"><span>Primary channel</span><b>${esc(user)}<i>@</i>${esc(domain)}</b></a>
       <ul class="socials">${socials}</ul>
+      ${CONTACT.resume.ready ? `<p class="contact-resume">${resumeButton()}</p>` : ''}
     </div>
-    <form class="contact-form panel" id="contact-form" novalidate data-reveal>
+    <form class="contact-form panel" id="contact-form" method="post" action="${esc(CONTACT.form.endpoint)}" novalidate data-reveal>
+      <input type="hidden" name="access_key" value="${esc(CONTACT.form.accessKey)}">
+      <input type="hidden" name="subject" value="${esc(CONTACT.form.subject)}">
+      <input type="hidden" name="from_name" value="${esc(CONTACT.form.fromName)}">
       <p class="panel-tag"><span>Dragon post</span><i id="cf-status">Ready</i></p>
-      <label class="field"><span>Your name</span><input name="name" autocomplete="name" required maxlength="80" placeholder="Who is summoning?"></label>
+      <label class="field"><span>Your name</span><input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label>
       <label class="field"><span>Your email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Where should I reply?"></label>
-      <label class="field"><span>Message</span><textarea name="message" rows="5" required maxlength="4000" placeholder="Say hi — I mean it."></textarea></label>
-      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-      <button type="submit" class="btn btn--primary btn--wide"><span>Release the dragon</span></button>
+      <label class="field"><span>Message</span><textarea name="message" rows="5" required maxlength="4000" placeholder="Tell me about your project, idea or question."></textarea></label>
+      <label class="hp" aria-hidden="true">Leave this unticked<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="btn btn--primary btn--wide"><span>Send message</span></button>
       <p class="cf-note" id="cf-note" role="status" aria-live="polite"></p>
     </form>
   </div>
   <footer class="site-foot">
-    <div class="foot-brand">${sigil({ className: 'foot-mark' })}<p><b>${esc(IDENTITY.name)}</b><span>${esc(IDENTITY.role)} · ${esc(IDENTITY.location)}</span></p></div>
+    <div class="foot-brand">${sigil({ className: 'foot-mark' })}<p><b>${esc(IDENTITY.name)}</b><span>${esc(IDENTITY.role)} · Open to freelance work</span></p></div>
     <p class="foot-built">Built with Claude Code · TypeScript · Three.js · GLSL · GSAP · Lenis · Web Audio · Vercel Edge</p>
-    <p class="foot-copy">© <span data-bind="year">${now.getFullYear()}</span> ${esc(IDENTITY.name)} — seven dragons, zero timetables.</p>
-    <a class="foot-top" href="#origin" data-top>Back to the fire ↑</a>
+    <p class="foot-copy">© <span data-bind="year">${now.getFullYear()}</span> ${esc(IDENTITY.name)}. All rights reserved.</p>
+    <a class="foot-top" href="#origin" data-top>Back to top ↑</a>
   </footer>
   </div>
 </section>`;
@@ -480,7 +497,6 @@ export function personSchema(siteUrl: string): string {
     name: IDENTITY.name,
     url: siteUrl,
     jobTitle: IDENTITY.role,
-    affiliation: { '@type': 'CollegeOrUniversity', name: `${PROGRAMME.college} (${PROGRAMME.university})` },
     sameAs: CONTACT.socials.map((s) => s.url),
     knowsAbout: SKILLS.branches.flatMap((b) => b.items).slice(0, 20),
   });

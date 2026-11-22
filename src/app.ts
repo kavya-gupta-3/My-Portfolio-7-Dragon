@@ -544,6 +544,11 @@ export async function boot() {
   const eqBars = $$('#hobby-eq i');
   const levels = new Uint8Array(32);
   const musicVisual = $('.hv-music');
+  // the music level: its melody plays while it is in view
+  let musicSeen = 0;
+  if (musicVisual) {
+    new IntersectionObserver(([e]) => (musicSeen = e.intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(musicVisual);
+  }
 
   gsap.ticker.lagSmoothing(0);
   gsap.ticker.add((time, deltaMs) => {
@@ -588,7 +593,7 @@ export async function boot() {
       if (active === 1) art?.update(time, dt, pointerSmooth);
     }
     // music hobby: melody + live equaliser
-    const onMusic = active === 1 ? Math.max(0, 1 - Math.abs(chapter - 2) * 1.6) : 0;
+    const onMusic = paused ? 0 : Math.min(1, Math.max(0, (musicSeen - 0.3) / 0.5));
     synth.music = onMusic;
     synth.tick(scroll.velocity);
     if (onMusic > 0.3 && synth.levels(levels)) {

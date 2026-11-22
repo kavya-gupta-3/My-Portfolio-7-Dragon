@@ -1,17 +1,15 @@
-import { PROGRAMME, ageOn, educationOn } from '../data/profile';
+import { PROGRAMME, educationOn } from '../data/profile';
 import { $$ } from './dom';
 
 /**
- * Facts that keep themselves true: age (from the birth date, in IST), the
- * BCA year (switches every 1 June, shows "graduate" from 2029) and the
- * copyright year. Re-checked hourly so an open tab rolls over at midnight.
+ * Facts that keep themselves true: the BCA year (switches every 1 June IST,
+ * shows "graduate" from 2029) and the copyright year. Re-checked hourly so an open tab rolls over at midnight.
  */
 export function bindProfile() {
   const apply = () => {
     const now = new Date();
     const edu = educationOn(now);
     const values: Record<string, string> = {
-      age: String(ageOn(now)),
       edu: edu.status === 'studying' ? `${PROGRAMME.degree} · ${edu.ordinal} year` : `${PROGRAMME.degree} · Graduate`,
       'edu-label': edu.label,
       year: String(now.getFullYear()),

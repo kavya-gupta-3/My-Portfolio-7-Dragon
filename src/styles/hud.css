@@ -912,7 +912,10 @@ main {
 .og-mode .hud-rail,
 .og-mode .hud-chip,
 .og-mode .hero-stats,
-.og-mode .scroll-cue {
+.og-mode .scroll-cue,
+/* the shared image never goes stale: no college year in it */
+.og-mode .hero-role > i,
+.og-mode .hero-role [data-bind='edu-label'] {
   display: none !important;
 }
 
