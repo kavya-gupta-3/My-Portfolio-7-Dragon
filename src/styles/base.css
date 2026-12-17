@@ -203,14 +203,27 @@ main {
   scale: 0.97;
 }
 .btn--primary {
+  /* a band of light sweeps across now and then */
+  --btn-bg: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%) 100% 0 / 250% 100% no-repeat,
+    linear-gradient(135deg, var(--accent2), var(--accent));
   color: #120c07;
   border-color: transparent;
-  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  background: var(--btn-bg);
   box-shadow: 0 10px 30px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: btn-shine 6.5s var(--ease-io) infinite;
 }
 .btn--primary:hover,
 .btn--primary:focus-visible {
-  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  background: var(--btn-bg);
+}
+@keyframes btn-shine {
+  0%,
+  72% {
+    background-position: 100% 0, 0 0;
+  }
+  100% {
+    background-position: 0% 0, 0 0;
+  }
 }
 .btn--primary::after {
   content: '';

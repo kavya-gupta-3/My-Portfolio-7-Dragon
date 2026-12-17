@@ -6,6 +6,11 @@ import { $, $$ } from './dom';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
 
+/** Cards that hang in the air and drift while they are on screen. */
+const FLOAT = '.ach, .ars-group, .vault-item, .proj, .ai-way, .skill-tree, .hero-stats li';
+/** Small things inside a card that pop in after it arrives. */
+const POP = '.chips li, .tags li, .ars-items li, .nodes li, .ai-stats li';
+
 export interface RevealHooks {
   /** Pixel's colour for the hobby level on screen (an index into HOBBY_PALETTES). */
   onChapter: (palette: number) => void;
@@ -19,17 +24,88 @@ export interface RevealHooks {
 export function initReveal(hooks: RevealHooks, reduced: boolean) {
   const mm = gsap.matchMedia();
 
+  // ------------------------------------------------------------ idle float
+  // Cards hang in the air: each drifts up and down on its own slow rhythm, but
+  // only while it is on screen. It moves GSAP's `y` (and a hair of rotation),
+  // which the pointer tilt and the CSS hover lift leave alone.
+  const floating = $$(FLOAT);
+  const drift = new Map<Element, gsap.core.Tween>();
+  const visible = new Set<Element>();
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+        const t = drift.get(e.target);
+        if (t) (e.isIntersecting ? t.resume() : t.pause());
+      }
+    },
+    { rootMargin: '15% 0px' },
+  );
+  const float = (el: HTMLElement) => {
+    if (reduced || drift.has(el) || !el.matches(FLOAT)) return;
+    const i = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+    const big = el.matches('.ai-way, .skill-tree, .proj');
+    const amp = el.matches('.hero-stats li') ? 4 : big ? 5 : 8;
+    const duration = 3.4 + (i % 5) * 0.55;
+    const t = gsap.to(el, {
+      y: -amp,
+      rotation: big ? 0 : i % 2 ? 0.35 : -0.35,
+      duration,
+      delay: ((i * 0.37) % 1) * duration,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      paused: !visible.has(el),
+    });
+    drift.set(el, t);
+  };
+  for (const el of floating) watch.observe(el);
+
   // ---------------------------------------------------------------- reveals
+  // Cards rise into place with a slight swing, then their tags pop in one by one.
   const items = $$('[data-reveal]');
+  const popsOf = (el: Element) => $$(POP, el).filter((p) => p.closest('[data-reveal]') === el);
   if (reduced) {
     gsap.set(items, { opacity: 1 });
   } else {
-    gsap.set(items, { opacity: 0, y: 46 });
+    gsap.set(items, { opacity: 0, y: 46, rotateX: 9, scale: 0.96, transformPerspective: 1000, transformOrigin: '50% 100%' });
+    gsap.set(items.flatMap(popsOf), { opacity: 0, y: 10, scale: 0.7 });
     ScrollTrigger.batch(items, {
       start: 'top 88%',
       once: true,
-      onEnter: (batch) =>
-        gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09, overwrite: 'auto' }),
+      onEnter: (batch) => {
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          scale: 1,
+          duration: 1.2,
+          ease: 'expo.out',
+          overwrite: 'auto',
+          stagger: 0.09,
+        });
+        batch.forEach((el, k) => {
+          // once it has landed, it starts to drift
+          gsap.delayedCall(1.2 + k * 0.09, () => float(el as HTMLElement));
+          const pops = popsOf(el);
+          if (pops.length) gsap.to(pops, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.035, delay: 0.3 + k * 0.09 });
+        });
+      },
+    });
+  }
+  // the rest float from the start (the hero pills, the skill tree as a whole)
+  for (const el of floating) if (!el.hasAttribute('data-reveal')) float(el);
+
+  // -------------------------------------------------- depth between columns
+  // On wide screens every other card in a grid scrolls a little faster, so the
+  // grid reads as layered rather than flat.
+  if (!reduced) {
+    mm.add('(min-width: 861px)', () => {
+      const tweens = $$('.ach-grid > .ach:nth-child(even), .vault > .vault-item:nth-child(even), .ars-grid > .ars-group:nth-child(even)').map((el) =>
+        gsap.fromTo(el, { yPercent: 7 }, { yPercent: -7, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }),
+      );
+      return () => tweens.forEach((t) => t.scrollTrigger?.kill());
     });
   }
 
@@ -106,6 +182,8 @@ export function initReveal(hooks: RevealHooks, reduced: boolean) {
           start: 'top top',
           end: () => `+=${distance() * 1.15}`,
           pin: true,
+          // measured first: every trigger further down the page sits below its pin spacing
+          refreshPriority: 1,
           scrub: reduced ? true : 0.6,
           invalidateOnRefresh: true,
           anticipatePin: 1,
